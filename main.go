@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
-	"io"
-	"os"
-	"os/exec"
-	"strings"
+	"io" //to read all data from stdin
+	"os" // to access arguments andstdin
+	"os/exec" //to run external program
+	"strings" //to manipulate and compare strings
 )
 
 func main() {
@@ -14,18 +14,32 @@ func main() {
 		fmt.Println("Not a quad function")
 		return
 	}
+	//reads everything the user pipes or types into the program
+	/*the output of one becomes the input of the other.
+	So when writing ./quadA 4 3 | go run .
+	it means my quadchecker reads the pattern generated 
+	by quadA through standard input*/
 
 	quadX := strings.Split(strings.TrimSpace(string(input)), "\n")
+	//converts bytes to string
+	//remove extra space/newlines from the start and the end
+	//split the text into a slice of strings
 
 	if len(quadX) == 0 {
 		fmt.Println("Not a quad function")
 		return
 	}
+	//if the input is empty not a quad
 
 	x := len(quadX[0])
 	y := len(quadX)
+	//know we know the mesure of the quad 
+	//x → length of the first line → number of columns (here 4).
+	//y → total number of elements in the slice → number of rows (here 3).
+
 
 	quadA1, quadB1, quadC1, quadD1, quadE1 := QuadResult(x, y)
+	//this runs programs (quad a b c d e)
 
 	quadA := ByteToString(quadA1)
 	quadB := ByteToString(quadB1)
@@ -34,7 +48,7 @@ func main() {
 	quadE := ByteToString(quadE1)
 
 	count := 0 
-
+//checks if your input quadX is identical to any of the generated quads
 	if QuadAreEqualTo(quadX, quadA) {
 		fmt.Printf("[quadA] [%v] [%v]", x, y)
 		count++
@@ -83,15 +97,23 @@ func QuadResult(x, y int) ([]byte, []byte, []byte, []byte, []byte) {
 	quadE, _ := exec.Command("./quadE", fmt.Sprintf("%d", x), fmt.Sprintf("%d", y)).Output()
 	return quadA, quadB, quadC, quadD, quadE
 }
+//each line execute one of the compiled quad func
+//pass the x and y as argument
+//draw the shape
+//return all 5 outputs as bytes slices
 
 func ByteToString(quad []byte) []string {
 	text := string(quad)
 	lines := strings.Split(strings.TrimSpace(text), "\n")
 	return lines
-}
+} 
+//string(quad) converts the raw bytes into a Go string so we can work with it as text
+//strings.TrimSpace removes any extra whitespace or newlines at the beginning or end This avoids empty lines affecting the comparison
+//strings.Split(..., "\n") splits the string at every newline character creating a slice of strings — each string is one row of the quad
 
 func QuadAreEqualTo(givenQuad []string, functionQuad []string) bool {
 	str1 := strings.Join(givenQuad, "\n")
 	str2 := strings.Join(functionQuad, "\n")
 	return str1 == str2
 }
+//purpose: compare two quads line by line to see if they are exactly the same
